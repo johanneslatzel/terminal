@@ -8,7 +8,7 @@
 | `aliases`     | Alternate flag names. Single-char aliases use `-x`, multi-char use `--name`.                        |
 | `schema`      | Zod schema for validation and coercion                                                              |
 | `description` | Shown in `help` output                                                                              |
-| `required`    | If `true` and missing, prompts interactively (when a readline is available)                         |
+| `required`    | Adds ` (required)` to `help` output. Prompting is controlled by calling `require()` on a missing argument, not by this field. |
 | `secret`      | When `true`, missing arguments prompt with hidden input (keystrokes echo as `*`)                    |
 | `position`    | 0-based index for bare-token (positional) arguments. Must form a contiguous sequence starting at 0. |
 

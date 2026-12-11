@@ -4,8 +4,9 @@ Use these when a command needs state, helper methods, or complex logic.
 
 ## Command
 
-The constructor accepts an optional 4th argument for aliases:
-`super(name, description?, argDefs?, aliases?)`.
+The constructor accepts optional argument definitions, aliases, and pipeline settings:
+
+`super(name, description?, argDefs?, aliases?, acceptsPipelineInput = PipelineInputAcceptance.None, providesPipelineOutput = false)`
 
 ```ts
 class GreetCommand extends Command {

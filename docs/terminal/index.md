@@ -36,3 +36,9 @@ Commands never execute concurrently. How mid-execution input is handled depends 
 - **Default** (`false`): input is queued by an internal mutex and processed in
   order after the current command finishes. Prompts never appear mid-output.
 - **When `true`** (TTY only): the input manager switches to **drop mode** during command execution, so keystrokes are neither echoed nor queued. When the command finishes, the previous input mode is restored. See [Architecture - Input management](../architecture.md#input-management) for details.
+
+## Examples
+
+- [Hello world](../examples/hello-world.md): start a terminal and register one command
+- [History and shortcuts](../examples/history-and-shortcuts.md): persist history and shortcut names
+- [Hooks](../examples/hooks.md): observe the lifecycle

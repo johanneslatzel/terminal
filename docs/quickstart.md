@@ -135,7 +135,15 @@ term.hook()
 
 `.dispose()` unregisters a hook.
 
+## Next steps
+
+- [Guides](guides/index.md): task-oriented guides for the whole package
+- [Examples](examples/index.md): complete programs for commands, pipelines, hooks, and testing
+- [API Reference](api-reference.md): every public export
+
 ---
 
 - [Commands](commands/index.md)
-- [API Reference](terminal/index.md)
+- [Guides](guides/index.md)
+- [Examples](examples/index.md)
+- [API Reference](api-reference.md)

@@ -9,7 +9,7 @@ Set `historyPath` in `TerminalOptions`, then call `loadHistory()` before `start(
 ```ts
 const term = new Terminal({ historyPath: './myapp-history.json' });
 
-term.loadHistory(); // read saved history
+await term.loadHistory(); // read saved history
 await term.start();
 
 term.hook()

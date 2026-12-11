@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { PassThrough } from 'node:stream';
 import { Terminal } from '../../../src/terminal.js';
-import { command } from '../../../src/command-factory.js';
+import { command, container } from '../../../src/command-factory.js';
 import { PipelineInputAcceptance } from '../../../src/types.js';
 import { waitForOutput } from '../../helpers/wait-for-output.js';
 describe('Pipeline validation errors', () => {
@@ -70,5 +70,133 @@ describe('Pipeline validation errors', () => {
         stdin.write('cmd |\n');
         await waitForOutput(chunks, (s) => s.includes('Error:'));
         expect(chunks.join('')).toContain('Pipeline cannot end with');
+    });
+
+    it('Errors with a namespace diagnostic when a pipeline segment resolves to a container', async () => {
+        const task = container('task', {
+            children: [
+                command('list', async (ctx) => {
+                    ctx.output!.submit({ id: 1 });
+                }, { providesPipelineOutput: true })
+            ]
+        });
+        const consumer = command('consumer', async () => {},
+            { acceptsPipelineInput: PipelineInputAcceptance.Array });
+
+        term.register(task);
+        term.register(consumer);
+        await term.start();
+
+        stdin.write('task | consumer\n');
+        await waitForOutput(chunks, (s) => s.includes('Error:'));
+        const output = chunks.join('');
+        expect(output).toContain('Command "task" is a namespace, not a command');
+        expect(output).toContain('help task');
+    });
+
+    it('Suggests the spaced subcommand when a pipe is glued to it', async () => {
+        const task = container('task', {
+            children: [
+                command('list', async (ctx) => {
+                    ctx.output!.submit({ id: 1 });
+                }, { providesPipelineOutput: true })
+            ]
+        });
+        const consumer = command('consumer', async () => {},
+            { acceptsPipelineInput: PipelineInputAcceptance.Array });
+
+        term.register(task);
+        term.register(consumer);
+        await term.start();
+
+        stdin.write('task list| consumer | consumer\n');
+        await waitForOutput(chunks, (s) => s.includes('Error:'));
+        const output = chunks.join('');
+        expect(output).toContain('Command "task" is a namespace, not a command');
+        expect(output).toContain('Did you mean "task list"?');
+        expect(output).toContain('separated from the previous word by whitespace');
+    });
+
+    it('Does not suggest a subcommand when the glued token does not match a child', async () => {
+        const task = container('task', {
+            children: [command('list', async () => {})]
+        });
+        const consumer = command('consumer', async () => {},
+            { acceptsPipelineInput: PipelineInputAcceptance.Array });
+
+        term.register(task);
+        term.register(consumer);
+        await term.start();
+
+        stdin.write('task nope| consumer | consumer\n');
+        await waitForOutput(chunks, (s) => s.includes('Error:'));
+        const output = chunks.join('');
+        expect(output).toContain('Command "task" is a namespace, not a command');
+        expect(output).toContain('help task');
+        expect(output).not.toContain('Did you mean');
+    });
+
+    it('Errors with a namespace diagnostic for an unknown non-glued subcommand', async () => {
+        const task = container('task', {
+            children: [command('list', async () => {})]
+        });
+        const consumer = command('consumer', async () => {},
+            { acceptsPipelineInput: PipelineInputAcceptance.Array });
+
+        term.register(task);
+        term.register(consumer);
+        await term.start();
+
+        stdin.write('task nope | consumer\n');
+        await waitForOutput(chunks, (s) => s.includes('Error:'));
+        const output = chunks.join('');
+        expect(output).toContain('Command "task" is a namespace, not a command');
+        expect(output).toContain('help task');
+        expect(output).not.toContain('Did you mean');
+    });
+
+    it('Runs a correctly spaced namespace subcommand in a pipeline', async () => {
+        let received: Record<string, unknown>[] = [];
+        const task = container('task', {
+            children: [
+                command('list', async (ctx) => {
+                    ctx.output!.submit({ id: 1 });
+                }, { providesPipelineOutput: true })
+            ]
+        });
+        const consumer = command('consumer', async (_ctx, args) => {
+            received = await args.requirePipelineArray();
+        }, { acceptsPipelineInput: PipelineInputAcceptance.Array });
+
+        term.register(task);
+        term.register(consumer);
+        await term.start();
+
+        stdin.write('task list | consumer\n');
+        await new Promise((r) => setTimeout(r, 100));
+        expect(chunks.join('')).not.toContain('Error:');
+        expect(received).toEqual([{ id: 1 }]);
+    });
+
+    it('Errors with a namespace diagnostic when a later segment resolves to a container', async () => {
+        const producer = command('producer', async (ctx) => {
+            ctx.output!.submit({ id: 1 });
+        }, { providesPipelineOutput: true });
+        const task = container('task', {
+            children: [command('list', async () => {})]
+        });
+        const consumer = command('consumer', async () => {},
+            { acceptsPipelineInput: PipelineInputAcceptance.Array });
+
+        term.register(producer);
+        term.register(task);
+        term.register(consumer);
+        await term.start();
+
+        stdin.write('producer | task list| consumer | consumer\n');
+        await waitForOutput(chunks, (s) => s.includes('Error:'));
+        const output = chunks.join('');
+        expect(output).toContain('Command "task" is a namespace, not a command');
+        expect(output).toContain('Did you mean "task list"?');
     });
 });

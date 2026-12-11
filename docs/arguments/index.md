@@ -102,6 +102,11 @@ If the argument definition has `secret: true`, the prompt uses hidden input; key
 | `InvalidArgumentsError` | Missing required arg (no readline), unknown arg, duplicate flag, schema validation failure, calling `requirePipelineArray()` outside Array mode |
 | `InterruptedError`   | User pressed Ctrl+C during an interactive prompt; command is cancelled    |
 
+## Examples
+
+- [Command tree](../examples/command-tree.md): typed arguments, positional input, and prompting
+- [Testing](../examples/testing.md): drive argument handling with in-memory streams
+
 ---
 
 - [Definitions](../commands/definitions.md)

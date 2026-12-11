@@ -38,6 +38,10 @@ Errors from any hook propagate to `handleError` (see [Architecture](../architect
 
 Every `.do()` returns a `Hook`. Call `.dispose()` to unregister. Safe to call multiple times.
 
+## Examples
+
+- [Hooks](../examples/hooks.md): transform input, log execution, suppress errors, and clean up
+
 ---
 
 - [Terminal](../terminal/index.md)

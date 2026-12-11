@@ -1,4 +1,9 @@
-import { Command, PipelineInputAcceptance, type CommandContext } from '../types.js';
+import {
+    Command,
+    CommandContainer,
+    PipelineInputAcceptance,
+    type CommandContext
+} from '../types.js';
 import { CommandPipeline } from '../command-pipeline.js';
 import { parseFlags } from '../input/args-parser.js';
 import { CommandArguments } from '../command-arguments.js';
@@ -51,7 +56,10 @@ export class PipelineExecutor {
         const resolved = segments.map((seg) => this.resolveCommand(seg));
 
         for (let i = 0; i < resolved.length; i++) {
-            const cmd = resolved[i]!.command;
+            const { command: cmd, args } = resolved[i]!;
+            if (cmd instanceof CommandContainer) {
+                throw this.namespaceError(cmd, args);
+            }
             if (i < resolved.length - 1 && !cmd.providesPipelineOutput()) {
                 throw new InvalidArgumentsError(
                     `Command "${cmd.name()}" does not provide pipeline output`
@@ -123,6 +131,39 @@ export class PipelineExecutor {
                 }
             }
         }
+    }
+
+    /**
+     * Build the diagnostic for a pipeline segment that resolved to a command
+     * namespace instead of a leaf command.
+     *
+     * Namespaces never participate in pipelines. The common cause is a missing
+     * subcommand or a `|` glued to the preceding word (e.g.
+     * `task list| filter | sort`), which leaves `list|` as an unmatched token
+     * once a later standalone `|` makes the line a pipeline. When that token is
+     * a child name plus a trailing `|`, suggest the correctly spaced form and
+     * explain that `|` is only a separator when whitespace-delimited.
+     *
+     * @param command - The resolved namespace container.
+     * @param args    - The unmatched tokens left after the namespace was matched.
+     */
+    private namespaceError(command: CommandContainer, args: string[]): InvalidArgumentsError {
+        const first = args[0];
+        if (first !== undefined && first.endsWith('|')) {
+            const candidate = first.slice(0, -1);
+            const match = command.commands().find((child) => child.matches(candidate));
+            if (match !== undefined) {
+                return new InvalidArgumentsError(
+                    `Command "${command.name()}" is a namespace, not a command. ` +
+                        `Did you mean "${command.name()} ${match.name()}"? ` +
+                        'A "|" only starts a pipeline stage when it is separated from the previous word by whitespace.'
+                );
+            }
+        }
+        return new InvalidArgumentsError(
+            `Command "${command.name()}" is a namespace, not a command. ` +
+                `Use "${command.name()} <subcommand>" or "help ${command.name()}".`
+        );
     }
 
     /**

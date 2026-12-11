@@ -9,16 +9,17 @@
 [![codecov](https://codecov.io/gh/johanneslatzel/terminal/graph/badge.svg)](https://codecov.io/gh/johanneslatzel/terminal)
 [![CI](https://github.com/johanneslatzel/terminal/actions/workflows/ci.yml/badge.svg)](https://github.com/johanneslatzel/terminal/actions/workflows/ci.yml)
 [![Socket Badge](https://badge.socket.dev/npm/package/@johannes.latzel/terminal/latest)](https://badge.socket.dev/npm/package/@johannes.latzel/terminal/latest)
+[![AI Assisted Yes](https://img.shields.io/badge/AI%20Assisted-Yes-green)](https://github.com/mefengl/made-by-ai)
 
 Tree-structured TypeScript terminal/shell engine with automatic help, tab completion, `--flag` argument parsing, interactive prompting for missing required arguments, `|` pipelines, builtin commands, and a lifecycle hook system.
 
 ## Features
 
-- hierarchical namespaces with dot-separated paths
+- hierarchical namespaces with space-separated command paths
 - command hints and tab completion of command names, `--flag`s, and enum values
 - typed arguments using zod schemas with interactive prompting for missing values
 - pipelines
-- builtin commands: help, exit, clear, select, json, table, sort, clip, filter, aggregate, shortcut
+- builtin commands: help, exit, clear, select, json, table, csv, sort, from, to, clip, filter, aggregate, shortcut
 - lifecycle hooks
 - optional JSON history persistence across sessions
 
@@ -36,10 +37,14 @@ npm install @johannes.latzel/terminal
 
 Full documentation at **[johanneslatzel.github.io/terminal/](https://johanneslatzel.github.io/terminal/)**
 
-## License
-
-MIT - see [`LICENSE`](LICENSE).
+- [Guides](https://johanneslatzel.github.io/terminal/guides/)
+- [Examples](https://johanneslatzel.github.io/terminal/examples/)
+- [API Reference](https://johanneslatzel.github.io/terminal/api-reference/)
 
 ## Contributing
 
 Issues and PRs welcome at [github.com/johanneslatzel/terminal](https://github.com/johanneslatzel/terminal).
+
+## License
+
+MIT - see [`LICENSE`](LICENSE).

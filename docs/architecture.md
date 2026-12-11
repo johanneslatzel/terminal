@@ -103,6 +103,8 @@ When the `|` character appears between command tokens, the input line is treated
 
 So a regex containing `|` needs no quoting: `filter name=~bot|b` passes `bot|b` to the regex engine. Conversely, a bare standalone `|` can never be passed as a literal argument value, even quoted.
 
+A glued `|` can also change how a line is parsed. In `task list| filter`, `list|` is a literal token, so the first segment resolves to the `task` namespace; if a later standalone `|` makes the line a pipeline, validation rejects the namespace segment and suggests the spaced form (`task list`).
+
 ### Declaring pipeline participation
 
 Commands opt in via two constructor arguments (or the corresponding overloads of the [`command()`](commands/index.md#command) factory):
@@ -164,7 +166,7 @@ Pipeline data is consumed through [`CommandArguments`](arguments/index.md); ther
 
 | Value               | Behaviour                                                   |
 | ------------------- | ----------------------------------------------------------- |
-| `None`              | Does not accept piped input (cannot be on right side of `|`) |
+| `None`              | Does not accept piped input (cannot be on right side of `\|`) |
 | `Single`            | Invoked once per output item, sequentially. Pipeline object fields are auto-mapped to command arguments via `args.require()`. CLI `--name` values take precedence over pipeline fields. |
 | `Array`             | Receives **all** previous output as a single `Record<string, unknown>[]` via `args.requirePipelineArray()` |
 
@@ -179,6 +181,7 @@ Input to `submit()` is always `Record<string, unknown>` (single object) or `Reco
 - Every segment except the last must have `providesPipelineOutput: true`
 - Every segment after the first must have `acceptsPipelineInput !== None`
 - Empty segments (`| cmd`, `cmd |`, `cmd | | cmd`) throw `InvalidArgumentsError`
+- A segment that resolves to a `CommandContainer` throws `InvalidArgumentsError` with a namespace diagnostic; when the first unmatched token is a subcommand with a glued `|` (e.g. `task list| filter`), the error suggests the spaced form and explains that `|` must be whitespace-delimited
 
 ### Example
 

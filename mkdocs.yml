@@ -15,18 +15,29 @@ theme:
 nav:
   - Overview: index.md
   - Quick Start: quickstart.md
+  - Guides:
+      - Overview: guides/index.md
+      - Terminal:
+          - Overview: terminal/index.md
+          - History Persistence: terminal/history.md
+          - Command Shortcuts: terminal/shortcuts.md
+      - Commands:
+          - Overview: commands/index.md
+          - Classes: commands/classes.md
+          - Argument Definitions: commands/definitions.md
+      - Arguments: arguments/index.md
+      - Hooks: hooks/index.md
+      - Built-in Commands: builtins.md
+  - Examples:
+      - Overview: examples/index.md
+      - Hello World: examples/hello-world.md
+      - Command Tree: examples/command-tree.md
+      - Pipelines: examples/pipelines.md
+      - History and Shortcuts: examples/history-and-shortcuts.md
+      - Hooks: examples/hooks.md
+      - Testing: examples/testing.md
   - Architecture: architecture.md
-  - Built-in Commands: builtins.md
-  - Terminal:
-    - Overview: terminal/index.md
-    - History Persistence: terminal/history.md
-    - Command Shortcuts: terminal/shortcuts.md
-  - Commands:
-    - Overview: commands/index.md
-    - Classes: commands/classes.md
-    - Argument Definitions: commands/definitions.md
-  - Arguments: arguments/index.md
-  - Hooks: hooks/index.md
+  - API Reference: api-reference.md
 markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true

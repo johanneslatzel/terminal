@@ -2,7 +2,7 @@
 
 Registered in every `Terminal` by [`registerBuiltins()`](https://github.com/johanneslatzel/terminal/blob/main/src/terminal.ts). Cannot be removed or shadowed.
 
-`select`, `sort`, `filter`, and `aggregate` print their help when run without a `|` downstream.
+`select`, `filter`, and `aggregate` print a one-line usage hint when run without a downstream `|`. `sort` prints nothing when run standalone.
 
 ## `help` - Show help
 
@@ -11,9 +11,20 @@ Registered in every `Terminal` by [`registerBuiltins()`](https://github.com/joha
 ```
 > help
 Commands:
-  help    Show help
-  exit    Exit the terminal
-  clear   Clear terminal
+  help       Show help
+  exit       Exit the terminal
+  clear      Clear terminal
+  select     Pick, rename and set attributes on pipeline objects
+  json       Format pipeline objects as JSON
+  table      Render pipeline objects as a table
+  csv        Format pipeline objects as CSV
+  sort       Sort pipeline objects by attribute(s)
+  from       Read pipeline objects from a JSON/CSV file
+  to         Write pipeline objects to a JSON/CSV file
+  clip       Copy pipeline objects to clipboard as JSON
+  filter     Filter pipeline objects by conditions
+  aggregate  Aggregate pipeline objects (count, min, max, sum, mean, median)
+  shortcut   Manage persistent command shortcuts
 ```
 
 Scope to a command with `--command <name>` or a positional path:
@@ -315,6 +326,11 @@ class SafeExit extends Command {
 const term = new Terminal();
 term.register(new SafeExit()); // throws InvalidArgumentsError: "exit" conflicts with the builtin
 ```
+
+## Examples
+
+- [Pipelines](examples/pipelines.md): chain `filter`, `sort`, `select`, and `table`
+- [History and shortcuts](examples/history-and-shortcuts.md): persist commands and shortcut names
 
 ---
 

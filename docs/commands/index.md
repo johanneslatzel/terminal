@@ -57,7 +57,7 @@ term.register(cfg);
 ## Tree structure
 
 - Command names are single words (`greet`, `config`, `get`)
-- Parent paths use dot-separated segments (`'config'`, `'config.set'`)
+- Paths are space-separated command tokens: register `get` under a `config` container and invoke it as `config get`
 - Containers act as namespace nodes; `execute()` is called when no subcommand matches
 - Unknown commands throw `CommandNotFoundError` with prefix-matched suggestions
 
@@ -75,6 +75,11 @@ Every command's `execute(ctx, args)` receives a `CommandContext`:
 | `output`           | Pipeline output for the next `\|` segment; call `.submit()` to emit |
 
 Pipeline data is consumed through the [`CommandArguments`](../arguments/index.md) parameter `args`, not `ctx`. Use `args.requirePipelineArray()` (Array mode) or auto-mapped `args.require()` (Single mode).
+
+## Examples
+
+- [Command tree](../examples/command-tree.md): containers, typed arguments, aliases, and prompting
+- [Pipelines](../examples/pipelines.md): producers, transforms, and built-in stages
 
 ---
 
